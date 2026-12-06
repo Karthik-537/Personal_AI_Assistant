@@ -25,5 +25,5 @@ Thumbs.db
 credentials.json
 credentials/
 
-app/integrations/gmail/verify_auth.py
-app/integrations/gmail/verify_mcp.py
+integrations/gmail/verify_auth.py
+integrations/gmail/verify_mcp.py

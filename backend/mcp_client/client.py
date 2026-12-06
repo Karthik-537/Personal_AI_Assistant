@@ -60,11 +60,23 @@ class MCPClient:
         self.session = session
         self._tools = None
 
-    async def connect_remote_mcp_server(self, url: str) -> None:
-        """Connect to a remote MCP server over streamable HTTP."""
+    async def connect_remote_mcp_server(
+        self, url: str, headers: dict[str, str] | None = None
+    ) -> None:
+        """Connect to a remote MCP server over streamable HTTP.
+
+        ``headers`` (e.g. Authorization) are sent on every HTTP request.
+        """
         logger.info("Connecting to remote MCP server: %s", url)
+        http_client = None
+        if headers:
+            import httpx
+
+            http_client = await self._exit_stack.enter_async_context(
+                httpx.AsyncClient(headers=headers)
+            )
         read, write = await self._exit_stack.enter_async_context(
-            streamable_http_client(url=url)
+            streamable_http_client(url=url, http_client=http_client)
         )
         session = await self._exit_stack.enter_async_context(
             ClientSession(read, write)
