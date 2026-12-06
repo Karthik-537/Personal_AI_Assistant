@@ -33,12 +33,13 @@ from backend.mcp_client.langchain_adapter import (
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from integrations import GMAIL_MCP_URL
 from integrations.gmail.auth import get_credentials
 from backend.config import Settings
 from backend.mcp_client.client import MCPClient
 
 logger = logging.getLogger(__name__)
+
+GMAIL_MCP_URL = "https://gmailmcp.googleapis.com/mcp/v1"
 
 # Substrings that mark a tool as requiring explicit user confirmation.
 DANGEROUS_TOOL_MARKERS = (
