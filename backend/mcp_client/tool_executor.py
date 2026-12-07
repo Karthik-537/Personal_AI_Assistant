@@ -11,7 +11,7 @@ import json
 import logging
 
 from mcp import ClientSession
-from mcp.shared.exceptions import McpError
+from mcp.shared.exceptions import MCPError
 
 logger = logging.getLogger(__name__)
 
@@ -29,18 +29,18 @@ async def execute_tool(
     logger.info("Executing MCP tool %r with args %s", name, arguments)
     result = await session.call_tool(name, arguments)
 
-    if result.isError:
+    if result.is_error:
         # Extract the error text from content blocks if present.
         error_text = ""
         if result.content:
             error_text = getattr(result.content[0], "text", "") or ""
-        raise McpError(f"Tool '{name}' returned an error: {error_text}")
+        raise MCPError(message=f"Tool '{name}' returned an error: {error_text}")
 
     # Preferred path: structuredContent holds the COMPLETE result. FastMCP
     # serializes unstructured list returns as one TextContent per item, so
     # reading only content[0] would silently drop data.
-    if result.structuredContent is not None:
-        return json.dumps(result.structuredContent, ensure_ascii=False)
+    if result.structured_content is not None:
+        return json.dumps(result.structured_content, ensure_ascii=False)
 
     if not result.content:
         return "{}"

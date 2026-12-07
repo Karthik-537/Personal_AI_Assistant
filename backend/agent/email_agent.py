@@ -24,6 +24,7 @@ from langchain_core.messages import (
     AIMessage,
     HumanMessage,
     SystemMessage,
+    ToolMessage
 )
 from langchain_core.tools import BaseTool, StructuredTool
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -88,7 +89,6 @@ class EmailAgent:
         self._llm = ChatGoogleGenerativeAI(
             model=settings.gemini_model,
             google_api_key=settings.gemini_api_key,
-            temperature=0.2,
         )
 
         self._mcp = MCPClient()
@@ -156,6 +156,16 @@ class EmailAgent:
     def _build_graph(self) -> None:
         """Construct and compile the LangGraph workflow."""
 
+        async def tool_node(state: MessagesState):
+            """Performs the tool call"""
+            result = []
+            for tool_call in state["messages"][-1].tool_calls:
+                tool = self._tools_by_name.get(tool_call["name"])
+                observation = await tool.coroutine(**tool_call["args"])
+                logger.info(f"Tool result: {observation}")
+                result.append(ToolMessage(content=observation, tool_call_id=tool_call["id"]))
+            return {"messages": result}
+
         def assistant(state: MessagesState):
             system_message = SystemMessage(
                 content="""
@@ -183,7 +193,7 @@ class EmailAgent:
 
         builder = StateGraph(MessagesState)
         builder.add_node("assistant", assistant)
-        builder.add_node("tools", ToolNode(self._tools, handle_tool_errors=True))
+        builder.add_node("tools", tool_node)
 
         builder.add_edge(START, "assistant")
         builder.add_conditional_edges(
@@ -209,13 +219,17 @@ class EmailAgent:
             # Unrelated message — keep the pending action alive.
 
         self._history.append(HumanMessage(content=message))
-        result = await self._graph.ainvoke(
-            {"messages": self._history},
-            config={
-                "recursion_limit": self._settings.max_tool_rounds * 2 + 5
-            },
-        )
-        self._history = result["messages"]
+        try:
+            result = await self._graph.ainvoke(
+                {"messages": self._history},
+                config={
+                    "recursion_limit": self._settings.max_tool_rounds * 2 + 5
+                },
+            )
+            self._history = result["messages"]
+        except Exception as e:
+            logger.exception(f"Agent execution failed:{e}")
+
         return _message_text(self._history[-1])
 
     async def _resolve_pending(self, decision: str, message: str) -> str:

@@ -28,7 +28,7 @@ def json_schema_to_type(schema: dict) -> type:
 def create_args_schema(tool):
     """Create a Pydantic schema from an MCP tool input schema."""
 
-    schema = tool.inputSchema
+    schema = tool.input_schema
 
     properties = schema.get("properties", {})
     required = schema.get("required", [])
