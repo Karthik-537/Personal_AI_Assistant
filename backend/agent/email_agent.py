@@ -18,6 +18,7 @@ import json
 import logging
 import sys
 import uuid
+from typing import Any
 from pathlib import Path
 from langchain_core.messages import (
     AIMessage,
@@ -96,13 +97,13 @@ class EmailAgent:
         self._llm = ChatGoogleGenerativeAI(
             model=settings.gemini_model,
             google_api_key=settings.gemini_api_key,
-            temperature=0.2,
         )
 
         self._mcp = MCPClient()
 
         self._tools_by_name: dict[str, BaseTool] = {}
         self._tools: list[BaseTool] = []
+        self._mcp_tools: dict[str, Any] = {}
         self._graph = None
         # Set while the graph is paused on an interrupt() awaiting the user.
         self._awaiting_confirmation = False
@@ -127,6 +128,7 @@ class EmailAgent:
         )
         self._tools_by_name = {t.name: t for t in raw_tools}
         self._tools = raw_tools
+        self._mcp_tools = {t.name: t for t in mcp_tools}
 
         self._llm_with_tools = self._llm.bind_tools(self._tools)
         self._build_graph()
@@ -135,7 +137,7 @@ class EmailAgent:
         """Construct and compile the LangGraph workflow."""
         agent = self
 
-        async def assistant(state: MessagesState):
+        def assistant(state: MessagesState):
             system_message = SystemMessage(
                 content="""
                 You are an email assistant with tools to search, read, summarize,
@@ -160,14 +162,17 @@ class EmailAgent:
             return {"messages": [response]}
 
         async def tools(state: MessagesState):
-            """Execute tool calls; pause via interrupt() before dangerous ones."""
+            """Custom tools node: execute MCP tools directly, bypassing LangChain context."""
+            from backend.mcp_client.tool_executor import execute_tool
+
             last_message = state["messages"][-1]
             results = []
             for call in last_message.tool_calls:
                 name = call["name"]
                 args = call["args"]
                 call_id = call["id"]
-                tool = agent._tools_by_name[name]
+
+                logger.info("Executing tool: %s with args: %s", name, args)
 
                 if _is_dangerous(name):
                     approved = interrupt(
@@ -175,16 +180,17 @@ class EmailAgent:
                             "type": "confirmation_required",
                             "tool": name,
                             "arguments": args,
-                            "description": tool.description,
+                            "description": self._tools_by_name[name].description,
                         }
                     )
                     if not approved:
+                        logger.info("User declined tool: %s", name)
                         results.append(
                             ToolMessage(
                                 content=(
                                     f"User declined '{name}'. The action was "
-                                    "NOT executed. Acknowledge this and do "
-                                    "not retry it unless the user asks."
+                                    "NOT executed. Do not retry this unless "
+                                    "the user asks."
                                 ),
                                 tool_call_id=call_id,
                                 name=name,
@@ -192,7 +198,17 @@ class EmailAgent:
                         )
                         continue
 
-                output = await tool.coroutine(**args)
+                try:
+                    output = await execute_tool(
+                        self._mcp.session,
+                        name,
+                        args
+                    )
+                    logger.info("Tool %s completed successfully", name)
+                except Exception as exc:
+                    logger.exception("Tool %s failed", name)
+                    output = f"Error: {exc}"
+
                 results.append(
                     ToolMessage(
                         content=str(output),
@@ -280,7 +296,6 @@ class EmailAgent:
                 Command(resume=(decision == "yes")), config
             )
         except GraphInterrupt:
-            # Another dangerous call in the same batch — pause again.
             return self._handle_interrupt(config)
 
         if decision == "no":

@@ -38,7 +38,7 @@ async def main() -> None:
                 break
             try:
                 answer = await agent.chat(message)
-            except Exception as exc:  # noqa: BLE001 — keep REPL alive
+            except Exception as exc:
                 print(f"Agent error: {exc}\n")
                 continue
             print(f"Agent: {answer}\n")

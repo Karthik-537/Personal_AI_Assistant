@@ -4,10 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="">
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Added interrupt for important tools">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/agent/email_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/email_agent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/mcp_client/tool_executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/tool_executor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/email_main.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/email_main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/mcp_client/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/mcp_client/langchain_adapter.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/langchain_adapter.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -242,7 +244,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796667748691</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Added interrupt for important tools">
+      <option name="closed" value="true" />
+      <created>1796716429804</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1796716429804</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -251,6 +261,7 @@
     <MESSAGE value="Integrated langchain and langgraph" />
     <MESSAGE value="Initiated gmail mcp connection" />
     <MESSAGE value="Minor changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="Minor changes" />
+    <MESSAGE value="Added interrupt for important tools" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added interrupt for important tools" />
   </component>
 </project>

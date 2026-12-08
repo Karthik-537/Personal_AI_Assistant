@@ -50,7 +50,7 @@ class MCPClient:
             self._params.command,
             " ".join(self._params.args),
         )
-        read, write = await self._exit_stack.enter_async_context(
+        read, write, _ = await self._exit_stack.enter_async_context(
             stdio_client(self._params)
         )
         session = await self._exit_stack.enter_async_context(
@@ -75,7 +75,7 @@ class MCPClient:
             http_client = await self._exit_stack.enter_async_context(
                 httpx.AsyncClient(headers=headers)
             )
-        read, write = await self._exit_stack.enter_async_context(
+        read, write, _ = await self._exit_stack.enter_async_context(
             streamable_http_client(url=url, http_client=http_client)
         )
         session = await self._exit_stack.enter_async_context(
