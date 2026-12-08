@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="">
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Minor changes">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/agent/email_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/email_agent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/mcp_client/langchain_adapter.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/langchain_adapter.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/mcp_client/tool_executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/tool_executor.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -235,7 +233,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796578587205</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="Minor changes">
+      <option name="closed" value="true" />
+      <created>1796667748691</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1796667748691</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -243,6 +249,7 @@
     <MESSAGE value="Minor Changes" />
     <MESSAGE value="Integrated langchain and langgraph" />
     <MESSAGE value="Initiated gmail mcp connection" />
-    <option name="LAST_COMMIT_MESSAGE" value="Initiated gmail mcp connection" />
+    <MESSAGE value="Minor changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="Minor changes" />
   </component>
 </project>

@@ -34,7 +34,7 @@ async def execute_tool(
         error_text = ""
         if result.content:
             error_text = getattr(result.content[0], "text", "") or ""
-        raise MCPError(message=f"Tool '{name}' returned an error: {error_text}")
+        raise MCPError(code=500, message=f"Tool '{name}' returned an error: {error_text}")
 
     # Preferred path: structuredContent holds the COMPLETE result. FastMCP
     # serializes unstructured list returns as one TextContent per item, so
