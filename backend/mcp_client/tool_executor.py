@@ -11,7 +11,8 @@ import json
 import logging
 
 from mcp import ClientSession
-from mcp.shared.exceptions import MCPError
+from mcp.shared.exceptions import McpError
+from mcp.types import ErrorData
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,12 @@ async def execute_tool(
         error_text = ""
         if result.content:
             error_text = getattr(result.content[0], "text", "") or ""
-        raise MCPError(code=500, message=f"Tool '{name}' returned an error: {error_text}")
+        raise McpError(
+            ErrorData(
+                code=500,
+                message=f"Tool '{name}' returned an error: {error_text}",
+            )
+        )
 
     # Preferred path: structuredContent holds the COMPLETE result. FastMCP
     # serializes unstructured list returns as one TextContent per item, so

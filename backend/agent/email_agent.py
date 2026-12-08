@@ -4,40 +4,46 @@ Reuses backend.mcp_client.client.MCPClient for the MCP connection (OAuth
 Bearer auth via integrations.gmail.auth) and backend.config.Settings
 for Gemini configuration.
 
-Safety model: tools whose names match DANGEROUS_TOOL_MARKERS (send, delete,
-trash, modify, ...) are wrapped so the model cannot execute them directly.
-Calling one records a pending action and returns a "confirmation required"
-message; the action only runs when the user explicitly confirms in chat().
+Human-in-the-loop: tools whose names match DANGEROUS_TOOL_MARKERS (send,
+delete, trash, modify, ...) pause the graph via langgraph.types.interrupt()
+before executing. The CLI/user sees the pending action, and the graph only
+resumes — executing the tool — after an explicit confirmation
+(Command(resume=True)). State is checkpointed with InMemorySaver so the
+paused graph survives between chat() turns.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
+import uuid
 from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
 from langchain_core.messages import (
     AIMessage,
     HumanMessage,
     SystemMessage,
-    ToolMessage
+    ToolMessage,
 )
-from langchain_core.tools import BaseTool, StructuredTool
+from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
-from backend.mcp_client.langchain_adapter import (
-    convert_mcp_tools_to_langchain
-)
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.errors import GraphInterrupt
 from langgraph.graph import END, START, MessagesState, StateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import tools_condition
+from langgraph.types import Command, interrupt
 
 from integrations.gmail import GMAIL_MCP_URL
 from integrations.gmail.auth import get_credentials
 from backend.config import Settings
 from backend.mcp_client.client import MCPClient
+from backend.mcp_client.langchain_adapter import (
+    convert_mcp_tools_to_langchain,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 logger = logging.getLogger(__name__)
 
@@ -85,20 +91,22 @@ class EmailAgent:
 
     def __init__(self, settings: Settings):
         self._settings = settings
+        self._thread_id = f"email-agent-{uuid.uuid4().hex[:8]}"
 
         self._llm = ChatGoogleGenerativeAI(
             model=settings.gemini_model,
             google_api_key=settings.gemini_api_key,
+            temperature=0.2,
         )
 
         self._mcp = MCPClient()
 
-        self._history: list = []
-        self._tools: list[BaseTool] = []
         self._tools_by_name: dict[str, BaseTool] = {}
-        self._pending_action: tuple[str, dict] | None = None
-        self._llm_with_tools = None
+        self._tools: list[BaseTool] = []
         self._graph = None
+        # Set while the graph is paused on an interrupt() awaiting the user.
+        self._awaiting_confirmation = False
+        self._llm_with_tools = None
 
     async def connect(self) -> None:
         """Connect to Gmail MCP and build the LangGraph workflow."""
@@ -112,61 +120,22 @@ class EmailAgent:
         )
 
         mcp_tools = await self._mcp.discover_tools()
-        logger.info(
-            "Discovered %s MCP tools",
-            len(mcp_tools)
-        )
+        logger.info("Discovered %s MCP tools", len(mcp_tools))
 
-        # Convert MCP tools into LangChain tools
         raw_tools = convert_mcp_tools_to_langchain(
-            mcp_tools,
-            self._mcp.session
+            mcp_tools, self._mcp.session
         )
-
         self._tools_by_name = {t.name: t for t in raw_tools}
-        self._tools = [self._guard_if_dangerous(t) for t in raw_tools]
+        self._tools = raw_tools
 
         self._llm_with_tools = self._llm.bind_tools(self._tools)
         self._build_graph()
 
-    def _guard_if_dangerous(self, tool: BaseTool) -> BaseTool:
-        """Wrap send/delete-type tools so they require user confirmation."""
-        if not _is_dangerous(tool.name):
-            return tool
-
-        async def guarded(**kwargs):
-            self._pending_action = (tool.name, kwargs)
-            return (
-                "This action requires explicit user confirmation and has NOT "
-                "been executed. Summarize exactly what will happen (recipients, "
-                "subject, content, or affected messages) and ask the user to "
-                "confirm. Do not call this tool again until they reply."
-            )
-
-        return StructuredTool(
-            name=tool.name,
-            description=(
-                (tool.description or tool.name)
-                + " [Requires explicit user confirmation before execution.]"
-            ),
-            args_schema=tool.args_schema,
-            coroutine=guarded,
-        )
-
     def _build_graph(self) -> None:
         """Construct and compile the LangGraph workflow."""
+        agent = self
 
-        async def tool_node(state: MessagesState):
-            """Performs the tool call"""
-            result = []
-            for tool_call in state["messages"][-1].tool_calls:
-                tool = self._tools_by_name.get(tool_call["name"])
-                observation = await tool.coroutine(**tool_call["args"])
-                logger.info(f"Tool result: {observation}")
-                result.append(ToolMessage(content=observation, tool_call_id=tool_call["id"]))
-            return {"messages": result}
-
-        def assistant(state: MessagesState):
+        async def assistant(state: MessagesState):
             system_message = SystemMessage(
                 content="""
                 You are an email assistant with tools to search, read, summarize,
@@ -177,23 +146,65 @@ class EmailAgent:
                 2. For summarization requests, fetch the relevant emails first,
                    then summarize them concisely.
                 3. Sending emails and destructive actions (delete, trash,
-                   modify labels, etc.) require explicit user confirmation —
-                   the tools enforce this automatically. When that happens,
-                   clearly tell the user what you are about to do and wait for
-                   their confirmation.
+                   modify labels, etc.) pause for explicit user confirmation.
+                   When that happens, clearly tell the user what you are about
+                   to do and wait for their confirmation.
                 4. Creating drafts is safe and does not need confirmation.
                 5. If a tool fails, explain the failure.
                 6. Keep answers clear and concise.
                 """
             )
-            response = self._llm_with_tools.invoke(
+            response = agent._llm_with_tools.invoke(
                 [system_message] + state["messages"]
             )
             return {"messages": [response]}
 
+        async def tools(state: MessagesState):
+            """Execute tool calls; pause via interrupt() before dangerous ones."""
+            last_message = state["messages"][-1]
+            results = []
+            for call in last_message.tool_calls:
+                name = call["name"]
+                args = call["args"]
+                call_id = call["id"]
+                tool = agent._tools_by_name[name]
+
+                if _is_dangerous(name):
+                    approved = interrupt(
+                        {
+                            "type": "confirmation_required",
+                            "tool": name,
+                            "arguments": args,
+                            "description": tool.description,
+                        }
+                    )
+                    if not approved:
+                        results.append(
+                            ToolMessage(
+                                content=(
+                                    f"User declined '{name}'. The action was "
+                                    "NOT executed. Acknowledge this and do "
+                                    "not retry it unless the user asks."
+                                ),
+                                tool_call_id=call_id,
+                                name=name,
+                            )
+                        )
+                        continue
+
+                output = await tool.coroutine(**args)
+                results.append(
+                    ToolMessage(
+                        content=str(output),
+                        tool_call_id=call_id,
+                        name=name,
+                    )
+                )
+            return {"messages": results}
+
         builder = StateGraph(MessagesState)
         builder.add_node("assistant", assistant)
-        builder.add_node("tools", tool_node)
+        builder.add_node("tools", tools)
 
         builder.add_edge(START, "assistant")
         builder.add_conditional_edges(
@@ -203,64 +214,78 @@ class EmailAgent:
         )
         builder.add_edge("tools", "assistant")
 
-        self._graph = builder.compile()
+        self._graph = builder.compile(checkpointer=InMemorySaver())
+
+    def _run_config(self) -> dict:
+        return {
+            "configurable": {"thread_id": self._thread_id},
+            "recursion_limit": self._settings.max_tool_rounds * 2 + 5,
+        }
 
     async def chat(self, message: str) -> str:
-        """Process a user message, handling pending confirmations first."""
+        """Process a user message through the graph.
+
+        If the graph is paused on an interrupt() (dangerous tool awaiting
+        confirmation), the message is treated as the confirmation reply.
+        """
         if self._graph is None:
             raise RuntimeError(
                 "Email agent is not connected. Call connect() first."
             )
 
-        if self._pending_action is not None:
-            decision = _classify_confirmation(message)
-            if decision is not None:
-                return await self._resolve_pending(decision, message)
-            # Unrelated message — keep the pending action alive.
+        config = self._run_config()
 
-        self._history.append(HumanMessage(content=message))
+        if self._awaiting_confirmation:
+            return await self._resume_after_confirmation(message, config)
+
         try:
             result = await self._graph.ainvoke(
-                {"messages": self._history},
-                config={
-                    "recursion_limit": self._settings.max_tool_rounds * 2 + 5
-                },
+                {"messages": [HumanMessage(content=message)]}, config
             )
-            self._history = result["messages"]
-        except Exception as e:
-            logger.exception(f"Agent execution failed:{e}")
+        except GraphInterrupt:
+            return self._handle_interrupt(config)
 
-        return _message_text(self._history[-1])
+        return _message_text(result["messages"][-1])
 
-    async def _resolve_pending(self, decision: str, message: str) -> str:
-        """Execute or cancel the pending dangerous action."""
-        name, args = self._pending_action
-        self._pending_action = None
-        self._history.append(HumanMessage(content=message))
+    def _handle_interrupt(self, config: dict) -> str:
+        """Read the pending interrupt and ask the user to confirm."""
+        self._awaiting_confirmation = True
+        state = self._graph.get_state(config)
+        interrupts = state.tasks[0].interrupts if state.tasks else []
+        value = interrupts[0].value if interrupts else {}
+
+        tool_name = value.get("tool", "unknown")
+        try:
+            args_text = json.dumps(value.get("arguments", {}), indent=2)
+        except (TypeError, ValueError):
+            args_text = str(value.get("arguments"))
+        return (
+            f"Confirmation required before running '{tool_name}':\n"
+            f"```\n{args_text}\n```\n"
+            "Reply 'yes' to proceed or 'no' to cancel."
+        )
+
+    async def _resume_after_confirmation(self, message: str, config: dict) -> str:
+        """Resume the paused graph with the user's decision."""
+        decision = _classify_confirmation(message)
+        if decision is None:
+            return (
+                "A dangerous action is waiting for confirmation. "
+                "Reply 'yes' to proceed or 'no' to cancel."
+            )
+
+        self._awaiting_confirmation = False
+        try:
+            result = await self._graph.ainvoke(
+                Command(resume=(decision == "yes")), config
+            )
+        except GraphInterrupt:
+            # Another dangerous call in the same batch — pause again.
+            return self._handle_interrupt(config)
 
         if decision == "no":
-            self._history.append(
-                AIMessage(content=f"Cancelled the pending '{name}' action.")
-            )
-            return f"Cancelled — '{name}' was not executed."
-
-        tool = self._tools_by_name.get(name)
-        if tool is None:
-            self._history.append(
-                AIMessage(content=f"Pending tool '{name}' is no longer available.")
-            )
-            return f"Error: tool '{name}' is not available."
-
-        try:
-            result = await tool.ainvoke(args)
-        except Exception as exc:  # noqa: BLE001 — surface tool failure to user
-            logger.exception("Pending action %r failed", name)
-            result = f"failed: {exc}"
-
-        self._history.append(
-            AIMessage(content=f"[Confirmed] '{name}' executed. Result: {result}")
-        )
-        return f"Confirmed — '{name}' executed.\n{result}"
+            return "Cancelled — the action was not executed."
+        return _message_text(result["messages"][-1])
 
     async def close(self) -> None:
         """Disconnect from the Gmail MCP server."""
