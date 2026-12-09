@@ -38,6 +38,7 @@ from integrations.gmail import GMAIL_MCP_URL
 from integrations.gmail.auth import get_credentials
 from backend.config import Settings
 from backend.mcp_client.client import MCPClient
+from backend.mcp_client.elicitation import handle_elicitation
 from backend.mcp_client.langchain_adapter import (
     convert_mcp_tools_to_langchain,
 )
@@ -99,7 +100,7 @@ class EmailAgent:
             google_api_key=settings.gemini_api_key,
         )
 
-        self._mcp = MCPClient()
+        self._mcp = MCPClient(elicitation_callback=handle_elicitation)
 
         self._tools_by_name: dict[str, BaseTool] = {}
         self._tools: list[BaseTool] = []
@@ -204,6 +205,7 @@ class EmailAgent:
                         name,
                         args
                     )
+                    logger.info("Tool output is %s", output)
                     logger.info("Tool %s completed successfully", name)
                 except Exception as exc:
                     logger.exception("Tool %s failed", name)

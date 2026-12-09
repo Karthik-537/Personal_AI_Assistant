@@ -12,7 +12,10 @@ import logging
 
 from mcp import ClientSession
 from mcp.shared.exceptions import McpError
-from mcp.types import ErrorData
+from mcp.types import (
+    CallToolResult,
+    ErrorData
+)
 
 logger = logging.getLogger(__name__)
 
@@ -26,9 +29,28 @@ async def execute_tool(
 
     Raises McpError if the server reports a tool-level error; raises
     RuntimeError for transport/protocol failures.
+    
+    Note: When the server returns InputRequiredResult (multi-round-trip
+    elicitation), this function will raise an error. The elicitation_callback
+    registered on the ClientSession handles the multi-round-trip automatically
+    for the 2026-07-28 protocol.
     """
     logger.info("Executing MCP tool %r with args %s", name, arguments)
-    result = await session.call_tool(name, arguments)
+    
+    # Call the tool with allow_input_required to handle multi-round-trip
+    result = await session.call_tool(
+        name,
+        arguments,
+    )
+
+    if not isinstance(result, CallToolResult):
+        logger.error("Unexpected result type: %s", type(result))
+        raise McpError(
+            ErrorData(
+                code=-32603,
+                message=f"Tool '{name}' returned unexpected result type: {type(result)}",
+            )
+        )
 
     if result.isError:
         # Extract the error text from content blocks if present.

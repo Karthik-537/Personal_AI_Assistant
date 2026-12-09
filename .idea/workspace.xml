@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/Personal_Assistant.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/Personal_Assistant.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Minor change">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/agent/email_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/email_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/mcp_client/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/client.py" afterDir="false" />
@@ -38,7 +36,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Python.email_main.executor": "Debug",
+    "Python.email_main.executor": "Run",
     "Python.main.executor": "Run",
     "Python.verify_auth (1).executor": "Run",
     "Python.verify_auth.executor": "Run",
@@ -53,7 +51,7 @@
       <recent name="C:\Users\91934\PycharmProjects\Personal_Assistant" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.verify_auth (1)">
+  <component name="RunManager" selected="Python.email_main">
     <configuration name="email_main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Personal_Assistant" />
       <option name="ENV_FILES" value="" />
@@ -166,8 +164,8 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.verify_auth (1)" />
         <item itemvalue="Python.email_main" />
+        <item itemvalue="Python.verify_auth (1)" />
         <item itemvalue="Python.main" />
         <item itemvalue="Python.verify_mcp" />
         <item itemvalue="Python.verify_auth" />
@@ -262,7 +260,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796724660070</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Minor change">
+      <option name="closed" value="true" />
+      <created>1796836458637</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1796836458637</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -273,6 +279,7 @@
     <MESSAGE value="Minor changes" />
     <MESSAGE value="Added interrupt for important tools" />
     <MESSAGE value="Fix issues" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fix issues" />
+    <MESSAGE value="Minor change" />
+    <option name="LAST_COMMIT_MESSAGE" value="Minor change" />
   </component>
 </project>

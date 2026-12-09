@@ -12,13 +12,24 @@ from __future__ import annotations
 
 import logging
 from contextlib import AsyncExitStack
+from typing import Callable
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
-from mcp.types import Tool
+from mcp.shared.context import RequestContext
+from mcp.types import ElicitRequestParams, ElicitResult, ErrorData, Tool
 
 logger = logging.getLogger(__name__)
+
+# Type alias for client-side request context
+ClientRequestContext = RequestContext
+
+# Type alias for elicitation callback
+ElicitationCallback = Callable[
+    [ClientRequestContext, ElicitRequestParams],
+    ElicitResult | ErrorData,
+]
 
 
 class MCPClient:
@@ -33,8 +44,13 @@ class MCPClient:
         await client.disconnect()
     """
 
-    def __init__(self, server_params: StdioServerParameters | None = None):
+    def __init__(
+        self,
+        server_params: StdioServerParameters | None = None,
+        elicitation_callback: ElicitationCallback | None = None,
+    ):
         self._params = server_params
+        self._elicitation_callback = elicitation_callback
         self.session: ClientSession | None = None
         self._tools: list[Tool] | None = None
         self._exit_stack = AsyncExitStack()
@@ -54,7 +70,11 @@ class MCPClient:
             stdio_client(self._params)
         )
         session = await self._exit_stack.enter_async_context(
-            ClientSession(read, write)
+            ClientSession(
+                read,
+                write,
+                elicitation_callback=self._elicitation_callback,
+            )
         )
         await session.initialize()
         self.session = session
@@ -79,7 +99,11 @@ class MCPClient:
             streamable_http_client(url=url, http_client=http_client)
         )
         session = await self._exit_stack.enter_async_context(
-            ClientSession(read, write)
+            ClientSession(
+                read,
+                write,
+                elicitation_callback=self._elicitation_callback,
+            )
         )
         await session.initialize()
         self.session = session
