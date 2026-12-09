@@ -30,7 +30,7 @@ async def execute_tool(
     logger.info("Executing MCP tool %r with args %s", name, arguments)
     result = await session.call_tool(name, arguments)
 
-    if result.is_error:
+    if result.isError:
         # Extract the error text from content blocks if present.
         error_text = ""
         if result.content:
@@ -45,8 +45,8 @@ async def execute_tool(
     # Preferred path: structuredContent holds the COMPLETE result. FastMCP
     # serializes unstructured list returns as one TextContent per item, so
     # reading only content[0] would silently drop data.
-    if result.structured_content is not None:
-        return json.dumps(result.structured_content, ensure_ascii=False)
+    if result.structuredContent is not None:
+        return json.dumps(result.structuredContent, ensure_ascii=False)
 
     if not result.content:
         return "{}"
