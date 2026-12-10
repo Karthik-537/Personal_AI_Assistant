@@ -175,29 +175,29 @@ class EmailAgent:
 
                 logger.info("Executing tool: %s with args: %s", name, args)
 
-                if _is_dangerous(name):
-                    approved = interrupt(
-                        {
-                            "type": "confirmation_required",
-                            "tool": name,
-                            "arguments": args,
-                            "description": self._tools_by_name[name].description,
-                        }
-                    )
-                    if not approved:
-                        logger.info("User declined tool: %s", name)
-                        results.append(
-                            ToolMessage(
-                                content=(
-                                    f"User declined '{name}'. The action was "
-                                    "NOT executed. Do not retry this unless "
-                                    "the user asks."
-                                ),
-                                tool_call_id=call_id,
-                                name=name,
-                            )
-                        )
-                        continue
+                # if _is_dangerous(name):
+                #     approved = interrupt(
+                #         {
+                #             "type": "confirmation_required",
+                #             "tool": name,
+                #             "arguments": args,
+                #             "description": self._tools_by_name[name].description,
+                #         }
+                #     )
+                #     if not approved:
+                #         logger.info("User declined tool: %s", name)
+                #         results.append(
+                #             ToolMessage(
+                #                 content=(
+                #                     f"User declined '{name}'. The action was "
+                #                     "NOT executed. Do not retry this unless "
+                #                     "the user asks."
+                #                 ),
+                #                 tool_call_id=call_id,
+                #                 name=name,
+                #             )
+                #         )
+                #         continue
 
                 try:
                     output = await execute_tool(

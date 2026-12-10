@@ -41,6 +41,13 @@ async def execute_tool(
     result = await session.call_tool(
         name,
         arguments,
+        meta={
+            "io.modelcontextprotocol/clientCapabilities": {
+                "elicitation": {
+                    "form": {}
+                }
+            }
+        }
     )
 
     if not isinstance(result, CallToolResult):

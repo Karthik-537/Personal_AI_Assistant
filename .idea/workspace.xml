@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Minor change">
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/agent/email_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/email_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/mcp_client/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/mcp_client/client.py" afterDir="false" />
@@ -36,7 +36,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Python.email_main.executor": "Run",
+    "Python.email_main.executor": "Debug",
     "Python.main.executor": "Run",
     "Python.verify_auth (1).executor": "Run",
     "Python.verify_auth.executor": "Run",
@@ -61,8 +61,9 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Python 3.10 (Personal_Assistant)" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
-      <option name="IS_MODULE_SDK" value="true" />
+      <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/backend/email_main.py" />
@@ -162,6 +163,13 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <list>
+      <item itemvalue="Python.email_main" />
+      <item itemvalue="Python.main" />
+      <item itemvalue="Python.verify_auth" />
+      <item itemvalue="Python.verify_auth (1)" />
+      <item itemvalue="Python.verify_mcp" />
+    </list>
     <recent_temporary>
       <list>
         <item itemvalue="Python.email_main" />
@@ -268,7 +276,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796836458637</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="Implemented elicitation">
+      <option name="closed" value="true" />
+      <created>1796840186398</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1796840186398</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -280,6 +296,7 @@
     <MESSAGE value="Added interrupt for important tools" />
     <MESSAGE value="Fix issues" />
     <MESSAGE value="Minor change" />
-    <option name="LAST_COMMIT_MESSAGE" value="Minor change" />
+    <MESSAGE value="Implemented elicitation" />
+    <option name="LAST_COMMIT_MESSAGE" value="Implemented elicitation" />
   </component>
 </project>

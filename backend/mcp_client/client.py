@@ -92,8 +92,24 @@ class MCPClient:
         if headers:
             import httpx
 
+            async def log_request(request):
+                logger.info("HTTP REQUEST: %s %s", request.method, request.url)
+
+            async def log_response(response):
+                logger.info("HTTP STATUS: %s", response.status_code)
+
+                if response.status_code >= 400:
+                    await response.aread()
+                    logger.error("HTTP ERROR BODY: %s", response.text)
+
             http_client = await self._exit_stack.enter_async_context(
-                httpx.AsyncClient(headers=headers)
+                httpx.AsyncClient(
+                    headers=headers,
+                    event_hooks={
+                        "request": [log_request],
+                        "response": [log_response],
+                    }
+                )
             )
         read, write, _ = await self._exit_stack.enter_async_context(
             streamable_http_client(url=url, http_client=http_client)
