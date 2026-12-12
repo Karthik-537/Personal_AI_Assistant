@@ -125,7 +125,7 @@ class EmailAgent:
         logger.info("Discovered %s MCP tools", len(mcp_tools))
 
         raw_tools = convert_mcp_tools_to_langchain(
-            mcp_tools, self._mcp.session
+            mcp_tools=mcp_tools
         )
         self._tools_by_name = {t.name: t for t in raw_tools}
         self._tools = raw_tools
@@ -136,7 +136,6 @@ class EmailAgent:
 
     def _build_graph(self) -> None:
         """Construct and compile the LangGraph workflow."""
-        agent = self
 
         def assistant(state: MessagesState):
             system_message = SystemMessage(
@@ -148,23 +147,18 @@ class EmailAgent:
                 1. Use tools for all email data — never invent email content.
                 2. For summarization requests, fetch the relevant emails first,
                    then summarize them concisely.
-                3. Sending emails and destructive actions (delete, trash,
-                   modify labels, etc.) pause for explicit user confirmation.
-                   When that happens, clearly tell the user what you are about
-                   to do and wait for their confirmation.
-                4. Creating drafts is safe and does not need confirmation.
-                5. If a tool fails, explain the failure.
-                6. Keep answers clear and concise.
+                3. Creating drafts is safe and does not need confirmation.
+                4. If a tool fails, explain the failure.
+                5. Keep answers clear and concise.
                 """
             )
-            response = agent._llm_with_tools.invoke(
+            response = self._llm_with_tools.invoke(
                 [system_message] + state["messages"]
             )
             return {"messages": [response]}
 
         async def tools(state: MessagesState):
             """Custom tools node: execute MCP tools directly, bypassing LangChain context."""
-            from backend.mcp_client.tool_executor import execute_tool
 
             last_message = state["messages"][-1]
             results = []
@@ -175,35 +169,10 @@ class EmailAgent:
 
                 logger.info("Executing tool: %s with args: %s", name, args)
 
-                # if _is_dangerous(name):
-                #     approved = interrupt(
-                #         {
-                #             "type": "confirmation_required",
-                #             "tool": name,
-                #             "arguments": args,
-                #             "description": self._tools_by_name[name].description,
-                #         }
-                #     )
-                #     if not approved:
-                #         logger.info("User declined tool: %s", name)
-                #         results.append(
-                #             ToolMessage(
-                #                 content=(
-                #                     f"User declined '{name}'. The action was "
-                #                     "NOT executed. Do not retry this unless "
-                #                     "the user asks."
-                #                 ),
-                #                 tool_call_id=call_id,
-                #                 name=name,
-                #             )
-                #         )
-                #         continue
-
                 try:
-                    output = await execute_tool(
-                        self._mcp.session,
-                        name,
-                        args
+                    output = await self._mcp.call_tool(
+                        name=name,
+                        arguments=args
                     )
                     logger.info("Tool output is %s", output)
                     logger.info("Tool %s completed successfully", name)
@@ -252,9 +221,6 @@ class EmailAgent:
             )
 
         config = self._run_config()
-
-        if self._awaiting_confirmation:
-            return await self._resume_after_confirmation(message, config)
 
         try:
             result = await self._graph.ainvoke(

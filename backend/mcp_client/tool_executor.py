@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import json
 import logging
+import asyncio
 
 from mcp import ClientSession
-from mcp.shared.exceptions import McpError
 from mcp.types import (
     CallToolResult,
-    ErrorData
+    ElicitResult,
+    ElicitRequest,
+    InputRequiredResult
 )
 
 logger = logging.getLogger(__name__)
@@ -25,67 +27,117 @@ async def execute_tool(
     name: str,
     arguments: dict,
 ) -> str:
-    """Call an MCP tool and return its result as a JSON string.
 
-    Raises McpError if the server reports a tool-level error; raises
-    RuntimeError for transport/protocol failures.
-    
-    Note: When the server returns InputRequiredResult (multi-round-trip
-    elicitation), this function will raise an error. The elicitation_callback
-    registered on the ClientSession handles the multi-round-trip automatically
-    for the 2026-07-28 protocol.
-    """
-    logger.info("Executing MCP tool %r with args %s", name, arguments)
-    
-    # Call the tool with allow_input_required to handle multi-round-trip
+    logger.info("Executing MCP tool %r", name)
+
     result = await session.call_tool(
         name,
         arguments,
-        meta={
-            "io.modelcontextprotocol/clientCapabilities": {
-                "elicitation": {
-                    "form": {}
-                }
-            }
-        }
+        allow_input_required=True,
     )
 
+    while isinstance(result, InputRequiredResult):
+
+        responses = {}
+
+        for key, request in (result.input_requests or {}).items():
+
+            logger.info(
+                "MCP requires user input: %s",
+                request.model_dump(mode="json", by_alias=True),
+            )
+            response = await get_user_approval(request)
+
+            responses[key] = response
+
+        # Resume the original tool execution.
+        result = await session.call_tool(
+            name,
+            arguments,
+            input_responses=responses,
+            request_state=result.request_state,
+            allow_input_required=True,
+        )
+
     if not isinstance(result, CallToolResult):
-        logger.error("Unexpected result type: %s", type(result))
-        raise McpError(
-            ErrorData(
-                code=-32603,
-                message=f"Tool '{name}' returned unexpected result type: {type(result)}",
-            )
+        raise RuntimeError(
+            f"Unexpected result type: {type(result)}"
         )
 
-    if result.isError:
-        # Extract the error text from content blocks if present.
+    if result.is_error:
         error_text = ""
+
         if result.content:
-            error_text = getattr(result.content[0], "text", "") or ""
-        raise McpError(
-            ErrorData(
-                code=500,
-                message=f"Tool '{name}' returned an error: {error_text}",
-            )
+            error_text = getattr(
+                result.content[0], "text", ""
+            ) or ""
+
+        raise RuntimeError(error_text)
+
+    if result.structured_content is not None:
+        return json.dumps(
+            result.structured_content,
+            ensure_ascii=False,
         )
 
-    # Preferred path: structuredContent holds the COMPLETE result. FastMCP
-    # serializes unstructured list returns as one TextContent per item, so
-    # reading only content[0] would silently drop data.
-    if result.structuredContent is not None:
-        return json.dumps(result.structuredContent, ensure_ascii=False)
-
-    if not result.content:
-        return "{}"
-
-    # Fallback: concatenate all text blocks (non-JSON or legacy servers).
     texts = [
-        c.text for c in result.content if getattr(c, "text", None) is not None
+        c.text
+        for c in (result.content or [])
+        if getattr(c, "text", None) is not None
     ]
-    combined = "\n".join(texts)
-    try:
-        return json.dumps(json.loads(combined), ensure_ascii=False)
-    except json.JSONDecodeError:
-        return json.dumps({"result": combined}, ensure_ascii=False)
+
+    return json.dumps(
+        {"result": "\n".join(texts)},
+        ensure_ascii=False,
+    )
+
+
+async def get_user_approval(request: ElicitRequest) -> ElicitResult:
+    """Display MCP elicitation request and obtain user approval."""
+
+    params = request.params
+
+    print("\n" + "=" * 60)
+    print("             MCP APPROVAL REQUIRED")
+    print("=" * 60)
+
+    print(f"\n{params.message}")
+
+    schema = getattr(params, "requested_schema", {}) or {}
+    properties = schema.get("properties", {})
+
+    approval_field = properties.get("approval_choice", {})
+    choices = approval_field.get("enum", [])
+
+    if not choices:
+        logger.error("No approval choices found in request schema")
+        return ElicitResult(action="decline")
+
+    print("\nAvailable choices:")
+
+    for index, choice in enumerate(choices, start=1):
+        print(f"{index}. {choice}")
+
+    while True:
+        try:
+            user_input = await asyncio.to_thread(
+                input,
+                "\nSelect your choice (number): "
+            )
+
+            choice = user_input.strip()
+            if choice not in choices:
+                raise RuntimeError("Invalid approval choice")
+            break
+        except (ValueError, EOFError, KeyboardInterrupt):
+            print("\nApproval denied.")
+            return ElicitResult(action="decline")
+
+    print(f"\nSelected: {choice}")
+
+    return ElicitResult(
+        action="accept",
+        content={
+            "approval_choice": choice
+        }
+    )

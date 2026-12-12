@@ -5,8 +5,6 @@ from pydantic import Field, create_model
 
 from langchain_core.tools import StructuredTool
 
-from backend.mcp_client.tool_executor import execute_tool
-
 
 def json_schema_to_type(schema: dict) -> type:
     """Convert basic JSON Schema types into Python types."""
@@ -28,7 +26,7 @@ def json_schema_to_type(schema: dict) -> type:
 def create_args_schema(tool):
     """Create a Pydantic schema from an MCP tool input schema."""
 
-    schema = tool.inputSchema
+    schema = tool.input_schema
 
     properties = schema.get("properties", {})
     required = schema.get("required", [])
@@ -61,7 +59,7 @@ def create_args_schema(tool):
     )
 
 
-def create_langchain_tool(mcp_tool, mcp_session):
+def create_langchain_tool(mcp_tool):
     """Convert one MCP tool into an asynchronous LangChain tool."""
 
     tool_name = mcp_tool.name
@@ -69,28 +67,17 @@ def create_langchain_tool(mcp_tool, mcp_session):
 
     args_schema = create_args_schema(mcp_tool)
 
-    async def execute(**kwargs):
-
-        result_json = await execute_tool(
-            mcp_session,
-            tool_name,
-            kwargs
-        )
-
-        return result_json
-
     return StructuredTool(
         name=tool_name,
         description=description,
-        args_schema=args_schema,
-        coroutine=execute
+        args_schema=args_schema
     )
 
 
-def convert_mcp_tools_to_langchain(mcp_tools, mcp_session):
+def convert_mcp_tools_to_langchain(mcp_tools):
     """Convert all discovered MCP tools into LangChain tools."""
 
     return [
-        create_langchain_tool(tool, mcp_session)
+        create_langchain_tool(tool)
         for tool in mcp_tools
     ]

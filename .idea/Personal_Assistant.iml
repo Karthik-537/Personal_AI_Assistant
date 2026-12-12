@@ -2,9 +2,11 @@
 <module type="PYTHON_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/.venv315" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.10 (Customer_Support_AI_Agent)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="~\PycharmProjects\Personal_Assistant\.venv315" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

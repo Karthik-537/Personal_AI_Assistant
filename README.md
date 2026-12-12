@@ -20,7 +20,7 @@ User → Python app (MCP host) → Gemini API → MCP client → MCP servers →
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
-pip install -r requirements.txt
+pip install -r requirements315.txt
 cp .env.example .env       # then fill in GEMINI_API_KEY
 ```
 
