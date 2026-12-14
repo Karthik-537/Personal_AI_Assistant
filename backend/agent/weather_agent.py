@@ -1,5 +1,4 @@
 import logging
-import os
 import sys
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -41,15 +40,12 @@ class WeatherAgent:
         )
 
         # 2. Initialize existing MCP client
-        # Add project root to PYTHONPATH for the subprocess
-        env = os.environ.copy()
-        env["PYTHONPATH"] = str(settings.project_root)
-
+        # Set working directory to project root so module imports work
         self._mcp = MCPClient(
             StdioServerParameters(
                 command=sys.executable,
                 args=list(settings.weather_server_args),
-                env=env,
+                cwd=str(settings.project_root),
             )
         )
 
@@ -82,7 +78,8 @@ class WeatherAgent:
 
         # Convert MCP tools into LangChain tools
         self._tools = convert_mcp_tools_to_langchain(
-            mcp_tools=mcp_tools
+            mcp_tools=mcp_tools,
+            mcp_client=self._mcp
         )
 
         # Bind tools to Gemini
