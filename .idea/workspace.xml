@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Implemented elicitation">
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Added supervisor agent">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/agent/email_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/email_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/agent/weather_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/weather_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/mcp_servers/weather_server/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/mcp_servers/weather_server/server.py" afterDir="false" />
@@ -49,39 +48,39 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_ADD_EXTERNAL_FILES": "true",
-    "Python.__init__.executor": "Run",
-    "Python.email_main.executor": "Run",
-    "Python.main.executor": "Run",
-    "Python.orchestration_main.executor": "Run",
-    "Python.verify_auth (1).executor": "Run",
-    "Python.verify_auth.executor": "Run",
-    "Python.verify_mcp.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
-    "last_opened_file_path": "C:/Users/91934/PycharmProjects/Personal_Assistant",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_ADD_EXTERNAL_FILES&quot;: &quot;true&quot;,
+    &quot;Python.__init__.executor&quot;: &quot;Run&quot;,
+    &quot;Python.email_main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.orchestration_main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.verify_auth (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.verify_auth.executor&quot;: &quot;Run&quot;,
+    &quot;Python.verify_mcp.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/91934/PycharmProjects/Personal_Assistant&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\91934\PycharmProjects\Personal_Assistant" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.orchestration_main">
+  <component name="RunManager" selected="Python.main">
     <configuration name="__init__" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Personal_Assistant" />
       <option name="ENV_FILES" value="" />
@@ -91,7 +90,6 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="SDK_NAME" value="~\PycharmProjects\Personal_Assistant\.venv315" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend/mcp_client" />
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
@@ -140,8 +138,9 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="~\PycharmProjects\Personal_Assistant\.venv315" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
-      <option name="IS_MODULE_SDK" value="true" />
+      <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="DEBUG_JUST_MY_CODE" value="true" />
@@ -168,7 +167,7 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/backend/orchestration_main.py" />
       <option name="PARAMETERS" value="" />
@@ -204,26 +203,26 @@
       <method v="2" />
     </configuration>
     <list>
-      <item itemvalue="Python.orchestration_main" />
       <item itemvalue="Python.__init__" />
       <item itemvalue="Python.email_main" />
       <item itemvalue="Python.main" />
+      <item itemvalue="Python.orchestration_main" />
       <item itemvalue="Python.verify_auth (1)" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.main" />
         <item itemvalue="Python.orchestration_main" />
         <item itemvalue="Python.email_main" />
         <item itemvalue="Python.__init__" />
         <item itemvalue="Python.verify_auth (1)" />
-        <item itemvalue="Python.main" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-babbdf50b680-746f403e7f0c-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-241.15989.155" />
+        <option value="bundled-python-sdk-73a66231627c-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.10968.92" />
       </set>
     </attachedChunks>
   </component>
@@ -324,7 +323,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796840186398</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="Added supervisor agent">
+      <option name="closed" value="true" />
+      <created>1797259929310</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1797259929311</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -340,6 +347,7 @@
     <MESSAGE value="Fix issues" />
     <MESSAGE value="Minor change" />
     <MESSAGE value="Implemented elicitation" />
-    <option name="LAST_COMMIT_MESSAGE" value="Implemented elicitation" />
+    <MESSAGE value="Added supervisor agent" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added supervisor agent" />
   </component>
 </project>

@@ -1,7 +1,7 @@
 """Weather MCP server — exposes Open-Meteo functionality as MCP tools.
 
 Run standalone for testing:
-    python mcp_servers/weather_server/server.py
+    python -m mcp_servers.weather_server.server
 
 Transport: stdio (default for local MCP servers).
 """
@@ -12,8 +12,7 @@ import logging
 
 from mcp.server.mcpserver import MCPServer
 
-from mcp_servers.weather_server.weather_service import WeatherServiceError, get_forecast, search_locations
-
+from .weather_service import WeatherServiceError, get_forecast, search_locations
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 

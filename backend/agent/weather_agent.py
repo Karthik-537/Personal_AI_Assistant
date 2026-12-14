@@ -1,4 +1,5 @@
 import logging
+import os
 import sys
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -40,10 +41,15 @@ class WeatherAgent:
         )
 
         # 2. Initialize existing MCP client
+        # Add project root to PYTHONPATH for the subprocess
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(settings.project_root)
+
         self._mcp = MCPClient(
             StdioServerParameters(
                 command=sys.executable,
                 args=list(settings.weather_server_args),
+                env=env,
             )
         )
 
