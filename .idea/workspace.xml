@@ -7,6 +7,8 @@
     <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Minor change">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/agent/weather_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/weather_agent.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/orchestration/executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/orchestration/executor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/orchestration/orchestrator.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/orchestration/orchestrator.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -337,7 +339,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797264973823</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="Minor change">
+      <option name="closed" value="true" />
+      <created>1797267413475</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1797267413475</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

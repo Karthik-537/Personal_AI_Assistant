@@ -78,8 +78,7 @@ class WeatherAgent:
 
         # Convert MCP tools into LangChain tools
         self._tools = convert_mcp_tools_to_langchain(
-            mcp_tools=mcp_tools,
-            mcp_client=self._mcp
+            mcp_tools=mcp_tools
         )
 
         # Bind tools to Gemini

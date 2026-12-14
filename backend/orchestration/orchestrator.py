@@ -61,6 +61,7 @@ class Orchestrator:
 
         # Build the orchestration graph
         self._checkpointer = InMemorySaver()
+        self._graph = None
         self._build_graph()
 
     def _build_graph(self):
@@ -209,8 +210,8 @@ class Orchestrator:
             state["final_response"] = f"{'. '.join(summary_parts)}\n\n{results_text}"
             return state
 
-        async def check_task_status_node(state: OrchestratorState) -> str:
-            """Check if all tasks are complete or if more tasks remain."""
+        async def route_after_executor(state: OrchestratorState) -> str:
+            """Conditional routing after executor: check if more tasks remain."""
             from backend.orchestration.state import OrchestrationState as OrchestState, Plan, TaskResult
 
             orchest_state = OrchestState(
@@ -263,14 +264,12 @@ class Orchestrator:
         builder.add_node("simple_executor", simple_executor_node)
         builder.add_node("general", general_handler_node)
         builder.add_node("aggregator", aggregator_node)
-        builder.add_node("check_task_status", check_task_status_node)
 
         # Add edges
         builder.add_edge(START, "supervisor")
         builder.add_conditional_edges("supervisor", route_after_supervisor, ["simple_executor", "planner", "general"])
         builder.add_edge("planner", "executor")
-        builder.add_conditional_edges("check_task_status", check_task_status_node, ["executor", "aggregator"])
-        builder.add_edge("executor", "check_task_status")
+        builder.add_conditional_edges("executor", route_after_executor, ["executor", "aggregator"])
         builder.add_edge("simple_executor", END)
         builder.add_edge("general", END)
         builder.add_edge("aggregator", END)
