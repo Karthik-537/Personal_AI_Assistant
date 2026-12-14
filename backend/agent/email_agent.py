@@ -270,6 +270,32 @@ class EmailAgent:
             return "Cancelled — the action was not executed."
         return _message_text(result["messages"][-1])
 
+    def is_awaiting_confirmation(self) -> bool:
+        """Check if the agent is currently awaiting user confirmation."""
+        return self._awaiting_confirmation
+
+    def get_thread_id(self) -> str:
+        """Get the thread ID for this agent's LangGraph checkpoint."""
+        return self._thread_id
+
+    async def resume_confirmation(self, message: str) -> str:
+        """Resume the paused graph with the user's confirmation decision.
+
+        This is a public method for orchestration layers to call when
+        resuming from an interrupt.
+
+        Args:
+            message: The user's confirmation message (e.g., "yes" or "no").
+
+        Returns:
+            The agent's response after resuming.
+        """
+        if not self._awaiting_confirmation:
+            return "No confirmation is currently pending."
+
+        config = self._run_config()
+        return await self._resume_after_confirmation(message, config)
+
     async def close(self) -> None:
         """Disconnect from the Gmail MCP server."""
         await self._mcp.disconnect()

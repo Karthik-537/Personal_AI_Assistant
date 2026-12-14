@@ -43,7 +43,7 @@ class WeatherAgent:
         self._mcp = MCPClient(
             StdioServerParameters(
                 command=sys.executable,
-                args=list(settings.weather_server_args)
+                args=list(settings.weather_server_args),
             )
         )
 

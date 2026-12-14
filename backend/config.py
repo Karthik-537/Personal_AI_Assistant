@@ -17,7 +17,9 @@ class Settings:
     gemini_api_key: str
     gemini_model: str
     weather_server_command: str = "python"
-    weather_server_args: tuple[str, ...] = ("-m", "mcp_servers.weather_server.server")
+    weather_server_args: tuple[str, ...] = (
+        str(PROJECT_ROOT / "mcp_servers" / "weather_server" / "server.py"),
+    )
     # If set, connect to this remote MCP URL instead of the local server.
     weather_mcp_url: str = ""
     max_tool_rounds: int = 10
