@@ -346,7 +346,3 @@ class Orchestrator:
 
         result = await self._graph.ainvoke(initial_state, config)
         return result["final_response"] or "No response generated."
-
-    async def close(self) -> None:
-        """Close all agents and clean up resources."""
-        await self._executor.close_all()

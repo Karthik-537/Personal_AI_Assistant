@@ -24,26 +24,22 @@ async def main() -> None:
     settings = Settings.from_env()
     orchestrator = Orchestrator(settings)
     print("Multi-Agent Orchestrator ready. Type a request, or 'quit' to exit.\n")
-    try:
-        while True:
-            try:
-                message = input("You: ").strip()
-            except (EOFError, KeyboardInterrupt):
-                print()
-                break
-            if not message:
-                continue
-            if message.lower() in {"quit", "exit"}:
-                break
-            try:
-                answer = await orchestrator.chat(message)
-            except Exception as exc:
-                raise exc
-                print(f"Orchestrator error: {exc}\n")
-                continue
-            print(f"Agent: {answer}\n")
-    finally:
-        await orchestrator.close()
+    while True:
+        try:
+            message = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not message:
+            continue
+        if message.lower() in {"quit", "exit"}:
+            break
+        try:
+            answer = await orchestrator.chat(message)
+        except Exception as exc:
+            print(f"Orchestrator error: {exc}\n")
+            continue
+        print(f"Agent: {answer}\n")
 
 
 if __name__ == "__main__":

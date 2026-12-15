@@ -4,11 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Minor change">
+    <list default="true" id="514a90fd-6c6f-4f3c-8331-8e4ca2b3f0e3" name="Changes" comment="Fixed issue">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/agent/weather_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/weather_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/orchestration/executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/orchestration/executor.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/orchestration/orchestrator.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/orchestration/orchestrator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/orchestration_main.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/orchestration_main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -54,7 +54,7 @@
     "Python.__init__.executor": "Run",
     "Python.email_main.executor": "Run",
     "Python.main.executor": "Run",
-    "Python.orchestration_main.executor": "Debug",
+    "Python.orchestration_main.executor": "Run",
     "Python.verify_auth (1).executor": "Run",
     "Python.verify_auth.executor": "Run",
     "Python.verify_mcp.executor": "Run",
@@ -347,7 +347,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797267413475</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="Fixed issue">
+      <option name="closed" value="true" />
+      <created>1797270526726</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1797270526726</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -364,6 +372,8 @@
     <MESSAGE value="Implemented elicitation" />
     <MESSAGE value="Added supervisor agent" />
     <MESSAGE value="Minor change" />
-    <option name="LAST_COMMIT_MESSAGE" value="Minor change" />
+    <MESSAGE value="Testing multi agent" />
+    <MESSAGE value="Fixed issue" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fixed issue" />
   </component>
 </project>
